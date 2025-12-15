@@ -18,7 +18,7 @@ export const CurrencySelect = ({
 }: CurrencySelectProps) => {
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-      <SelectTrigger className="w-full">
+      <SelectTrigger className="w-full border-0 focus:ring-0 rounded-l-none min-w-30 shadow-none" >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
@@ -44,7 +44,6 @@ export const CurrencySelect = ({
               </div>
               <div className="flex flex-col">
                 <span className="font-medium">{currency.symbol}</span>
-                <span className="text-sm text-muted-foreground">{currency.name}</span>
               </div>
             </div>
           </SelectItem>

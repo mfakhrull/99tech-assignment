@@ -4,25 +4,6 @@ import type { Currency, CurrencyPrice } from '@/types/currency';
 const PRICES_URL = 'https://interview.switcheo.com/prices.json';
 const TOKEN_ICONS_BASE_URL = 'https://raw.githubusercontent.com/Switcheo/token-icons/main/tokens';
 
-// Currency display names mapping
-const CURRENCY_NAMES: Record<string, string> = {
-  ETH: 'Ethereum',
-  USDC: 'USD Coin',
-  WBTC: 'Wrapped Bitcoin',
-  USD: 'US Dollar',
-  ATOM: 'Cosmos',
-  OSMO: 'Osmosis',
-  SWTH: 'Switcheo',
-  BLUR: 'Blur',
-  bNEO: 'Binance NEO',
-  BUSD: 'Binance USD',
-  GMX: 'GMX',
-  LUNA: 'Luna',
-  EVMOS: 'Evmos',
-  ZIL: 'Zilliqa',
-  // Add more as needed
-};
-
 export const useCurrencies = () => {
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +32,7 @@ export const useCurrencies = () => {
         // Convert to Currency format
         const currencyList: Currency[] = Object.values(latestPrices).map(item => ({
           symbol: item.currency,
-          name: CURRENCY_NAMES[item.currency] || item.currency,
+          name: item.currency,
           price: item.price,
           icon: `${TOKEN_ICONS_BASE_URL}/${item.currency}.svg`
         }));

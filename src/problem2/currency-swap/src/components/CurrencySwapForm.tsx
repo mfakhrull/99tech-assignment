@@ -1,5 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,25 +15,30 @@ import { useCurrencies } from "@/hooks/useCurrencies";
 
 export const CurrencySwapForm = () => {
   const { currencies, loading, error, calculateExchangeRate } = useCurrencies();
-  const [fromCurrency, setFromCurrency] = useState<string>('');
-  const [toCurrency, setToCurrency] = useState<string>('');
-  const [fromAmount, setFromAmount] = useState<string>('');
-  const [toAmount, setToAmount] = useState<string>('');
+  const [fromCurrency, setFromCurrency] = useState<string>("");
+  const [toCurrency, setToCurrency] = useState<string>("");
+  const [fromAmount, setFromAmount] = useState<string>("");
+  const [toAmount, setToAmount] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string>('');
+  const [formError, setFormError] = useState<string>("");
 
   // Calculate exchange rate and update toAmount when inputs change
   useEffect(() => {
-    if (fromCurrency && toCurrency && fromAmount && !isNaN(Number(fromAmount))) {
+    if (
+      fromCurrency &&
+      toCurrency &&
+      fromAmount &&
+      !isNaN(Number(fromAmount))
+    ) {
       const rate = calculateExchangeRate(fromCurrency, toCurrency);
       if (rate > 0) {
         const calculatedAmount = Number(fromAmount) * rate;
         setToAmount(calculatedAmount.toFixed(6));
       } else {
-        setToAmount('0');
+        setToAmount("0");
       }
     } else {
-      setToAmount('');
+      setToAmount("");
     }
   }, [fromCurrency, toCurrency, fromAmount, calculateExchangeRate]);
 
@@ -35,24 +46,24 @@ export const CurrencySwapForm = () => {
     setFromCurrency(toCurrency);
     setToCurrency(fromCurrency);
     setFromAmount(toAmount);
-    setFormError('');
+    setFormError("");
   };
 
   const validateForm = (): boolean => {
     if (!fromCurrency) {
-      setFormError('Please select a currency to swap from');
+      setFormError("Please select a currency to swap from");
       return false;
     }
     if (!toCurrency) {
-      setFormError('Please select a currency to swap to');
+      setFormError("Please select a currency to swap to");
       return false;
     }
     if (!fromAmount || isNaN(Number(fromAmount)) || Number(fromAmount) <= 0) {
-      setFormError('Please enter a valid amount');
+      setFormError("Please enter a valid amount");
       return false;
     }
     if (fromCurrency === toCurrency) {
-      setFormError('Cannot swap to the same currency');
+      setFormError("Cannot swap to the same currency");
       return false;
     }
     return true;
@@ -60,24 +71,26 @@ export const CurrencySwapForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError('');
+    setFormError("");
 
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    
+
     // Simulate API call
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       // Success simulation
-      alert(`Successfully swapped ${fromAmount} ${fromCurrency} to ${toAmount} ${toCurrency}!`);
-      
+      alert(
+        `Successfully swapped ${fromAmount} ${fromCurrency} to ${toAmount} ${toCurrency}!`
+      );
+
       // Reset form
-      setFromAmount('');
-      setToAmount('');
+      setFromAmount("");
+      setToAmount("");
     } catch {
-      setFormError('Swap failed. Please try again.');
+      setFormError("Swap failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -90,7 +103,7 @@ export const CurrencySwapForm = () => {
         return `1 ${fromCurrency} = ${rate.toFixed(6)} ${toCurrency}`;
       }
     }
-    return '';
+    return "";
   };
 
   if (loading) {
@@ -120,7 +133,9 @@ export const CurrencySwapForm = () => {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold text-center">Currency Swap</CardTitle>
+        <CardTitle className="text-2xl font-bold text-center">
+          Currency Swap
+        </CardTitle>
         <CardDescription className="text-center">
           Swap your digital assets quickly and securely
         </CardDescription>
@@ -130,22 +145,24 @@ export const CurrencySwapForm = () => {
           {/* From Currency Section */}
           <div className="space-y-2">
             <Label htmlFor="from-currency">From</Label>
-            <div className="grid grid-cols-2 gap-2">
-              <CurrencySelect
-                currencies={currencies}
-                value={fromCurrency}
-                onValueChange={setFromCurrency}
-                placeholder="Select currency"
-              />
+            <div className="flex border rounded-md bg-background">
               <Input
                 id="from-amount"
-                type="number"
-                placeholder="0.00"
+                placeholder="0"
                 value={fromAmount}
                 onChange={(e) => setFromAmount(e.target.value)}
                 min="0"
                 step="any"
+                className="border-0 focus-visible:ring-0 flex-1 rounded-r-none"
               />
+              <div>
+                <CurrencySelect
+                  currencies={currencies}
+                  value={fromCurrency}
+                  onValueChange={setFromCurrency}
+                  placeholder="Select currency"
+                />
+              </div>
             </div>
           </div>
 
@@ -166,21 +183,22 @@ export const CurrencySwapForm = () => {
           {/* To Currency Section */}
           <div className="space-y-2">
             <Label htmlFor="to-currency">To</Label>
-            <div className="grid grid-cols-2 gap-2">
-              <CurrencySelect
-                currencies={currencies}
-                value={toCurrency}
-                onValueChange={setToCurrency}
-                placeholder="Select currency"
-              />
+            <div className="flex border rounded-md bg-muted">
               <Input
                 id="to-amount"
-                type="number"
-                placeholder="0.00"
+                placeholder="0"
                 value={toAmount}
                 readOnly
-                className="bg-muted"
+                className="border-0 focus-visible:ring-0 flex-1 rounded-r-none bg-transparent shadow-none"
               />
+              <div >
+                <CurrencySelect
+                  currencies={currencies}
+                  value={toCurrency}
+                  onValueChange={setToCurrency}
+                  placeholder="Select currency"
+                />
+              </div>
             </div>
           </div>
 
@@ -200,10 +218,12 @@ export const CurrencySwapForm = () => {
           )}
 
           {/* Submit Button */}
-          <Button 
-            type="submit" 
-            className="w-full" 
-            disabled={isSubmitting || !fromCurrency || !toCurrency || !fromAmount}
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={
+              isSubmitting || !fromCurrency || !toCurrency || !fromAmount
+            }
           >
             {isSubmitting ? (
               <>
@@ -211,7 +231,7 @@ export const CurrencySwapForm = () => {
                 Processing Swap...
               </>
             ) : (
-              'Swap Currencies'
+              "Swap Currencies"
             )}
           </Button>
         </form>
