@@ -9,9 +9,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowUpDown, ArrowDown, Loader2 } from "lucide-react";
+import { ArrowUpDown, Loader2 } from "lucide-react";
 import { CurrencySelect } from "@/components/CurrencySelect";
 import { useCurrencies } from "@/hooks/useCurrencies";
+import { toast } from "sonner";
 
 export const CurrencySwapForm = () => {
   const { currencies, loading, error, calculateExchangeRate } = useCurrencies();
@@ -21,6 +22,17 @@ export const CurrencySwapForm = () => {
   const [toAmount, setToAmount] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string>("");
+
+  // Set default currencies when currencies are loaded
+  useEffect(() => {
+    if (currencies.length > 0 && !fromCurrency && !toCurrency) {
+      const hasUSD = currencies.some((c) => c.symbol === "USD");
+      const hasETH = currencies.some((c) => c.symbol === "ETH");
+      
+      if (hasUSD) setFromCurrency("USD");
+      if (hasETH) setToCurrency("ETH");
+    }
+  }, [currencies, fromCurrency, toCurrency]);
 
   // Calculate exchange rate and update toAmount when inputs change
   useEffect(() => {
@@ -82,13 +94,10 @@ export const CurrencySwapForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
       // Success simulation
-      alert(
-        `Successfully swapped ${fromAmount} ${fromCurrency} to ${toAmount} ${toCurrency}!`
-      );
+      toast.success("Swap Successful!", {
+        description: `Successfully swapped ${fromAmount} ${fromCurrency} to ${toAmount} ${toCurrency}`,
+      });
 
-      // Reset form
-      setFromAmount("");
-      setToAmount("");
     } catch {
       setFormError("Swap failed. Please try again.");
     } finally {
@@ -108,10 +117,10 @@ export const CurrencySwapForm = () => {
 
   if (loading) {
     return (
-      <Card className="w-full max-w-md mx-auto">
-        <CardContent className="flex items-center justify-center p-8">
-          <Loader2 className="h-6 w-6 animate-spin mr-2" />
-          Loading currencies...
+      <Card className="w-full max-w-md mx-auto shadow-xl border-0">
+        <CardContent className="flex flex-col items-center justify-center p-12 space-y-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <p className="text-muted-foreground font-medium">Loading currencies...</p>
         </CardContent>
       </Card>
     );
@@ -119,11 +128,14 @@ export const CurrencySwapForm = () => {
 
   if (error) {
     return (
-      <Card className="w-full max-w-md mx-auto">
+      <Card className="w-full max-w-md mx-auto shadow-xl border-0">
         <CardContent className="p-8">
-          <div className="text-center text-destructive">
-            <p>Failed to load currencies</p>
-            <p className="text-sm text-muted-foreground mt-2">{error}</p>
+          <div className="text-center space-y-3">
+            <div className="w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
+              <span className="text-2xl">⚠️</span>
+            </div>
+            <p className="text-destructive font-semibold">Failed to load currencies</p>
+            <p className="text-sm text-muted-foreground">{error}</p>
           </div>
         </CardContent>
       </Card>
@@ -131,72 +143,74 @@ export const CurrencySwapForm = () => {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="text-2xl font-bold text-center">
+    <Card className="w-full max-w-md mx-auto shadow-xl border-0">
+      <CardHeader className="space-y-1 pb-4">
+        <CardTitle className="text-2xl font-bold text-start">
           Currency Swap
         </CardTitle>
-        <CardDescription className="text-center">
-          Swap your digital assets quickly and securely
+        <CardDescription className="text-start">
+          Swap your digital assets instantly with real-time exchange rates
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* From Currency Section */}
           <div className="space-y-2">
-            <Label htmlFor="from-currency">From</Label>
-            <div className="flex border rounded-md bg-background">
+            <Label htmlFor="from-currency" className="text-sm font-medium">From</Label>
+            <div className="flex border rounded-lg bg-background h-14 transition-all hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
               <Input
                 id="from-amount"
-                placeholder="0"
+                type="number"
+                placeholder="0.00"
                 value={fromAmount}
                 onChange={(e) => setFromAmount(e.target.value)}
                 min="0"
                 step="any"
-                className="border-0 focus-visible:ring-0 flex-1 rounded-r-none"
+                className="h-14 text-xl font-semibold border-0 focus-visible:ring-0 flex-1 rounded-r-none shadow-none bg-transparent"
               />
-              <div>
+              <div className="border-l">
                 <CurrencySelect
                   currencies={currencies}
                   value={fromCurrency}
                   onValueChange={setFromCurrency}
-                  placeholder="Select currency"
+                  placeholder="Select"
                 />
               </div>
             </div>
           </div>
 
           {/* Swap Button */}
-          <div className="flex justify-center py-2">
+          <div className="flex justify-center -my-3 relative z-10">
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="icon"
               onClick={handleSwapCurrencies}
-              className="rounded-full p-2 h-8 w-8"
+              className="rounded-full h-10 w-10 bg-background hover:bg-primary hover:text-primary-foreground transition-all duration-200 shadow-md hover:shadow-lg hover:scale-110 disabled:hover:scale-100"
               disabled={!fromCurrency && !toCurrency}
             >
-              <ArrowUpDown className="h-4 w-4" />
+              <ArrowUpDown className="h-5 w-5" />
             </Button>
           </div>
 
           {/* To Currency Section */}
           <div className="space-y-2">
-            <Label htmlFor="to-currency">To</Label>
-            <div className="flex border rounded-md bg-muted">
+            <Label htmlFor="to-currency" className="text-sm font-medium">To</Label>
+            <div className="flex border rounded-lg bg-muted/50 h-14 transition-all hover:border-primary/50">
               <Input
                 id="to-amount"
-                placeholder="0"
+                type="number"
+                placeholder="0.00"
                 value={toAmount}
                 readOnly
-                className="border-0 focus-visible:ring-0 flex-1 rounded-r-none bg-transparent shadow-none"
+                className="h-14 text-xl font-semibold border-0 focus-visible:ring-0 flex-1 rounded-r-none bg-transparent shadow-none text-muted-foreground"
               />
-              <div >
+              <div className="border-l">
                 <CurrencySelect
                   currencies={currencies}
                   value={toCurrency}
                   onValueChange={setToCurrency}
-                  placeholder="Select currency"
+                  placeholder="Select"
                 />
               </div>
             </div>
@@ -204,15 +218,17 @@ export const CurrencySwapForm = () => {
 
           {/* Exchange Rate Display */}
           {getExchangeRateText() && (
-            <div className="text-center text-sm text-muted-foreground bg-muted/50 p-2 rounded">
-              <ArrowDown className="h-3 w-3 inline mr-1" />
-              {getExchangeRateText()}
+            <div className="text-center text-sm bg-linear-to-br from-primary/5 to-primary/10 p-3 rounded-lg border border-primary/10 transition-all">
+              <span className="text-muted-foreground font-medium">Exchange Rate</span>
+              <div className="text-foreground font-bold mt-1 text-base">
+                {getExchangeRateText()}
+              </div>
             </div>
           )}
 
           {/* Error Message */}
           {formError && (
-            <div className="text-sm text-destructive bg-destructive/10 p-2 rounded">
+            <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg border border-destructive/20 animate-in slide-in-from-top-2">
               {formError}
             </div>
           )}
@@ -220,14 +236,15 @@ export const CurrencySwapForm = () => {
           {/* Submit Button */}
           <Button
             type="submit"
-            className="w-full"
+            size="lg"
+            className="w-full h-12 text-base font-semibold shadow-md hover:shadow-lg transition-all"
             disabled={
               isSubmitting || !fromCurrency || !toCurrency || !fromAmount
             }
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 Processing Swap...
               </>
             ) : (
